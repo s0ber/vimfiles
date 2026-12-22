@@ -263,8 +263,14 @@ function M.setup()
   -- Something else setting 'background' (nvim's own reading of the terminal, :set
   -- background=...) switches the colorscheme to match rather than leaving the two
   -- inconsistent - except over a forced mode, which only set_mode ends.
+  --
+  -- "nested" here and on TermResponse: autocommands do not nest by default, so a
+  -- ":colorscheme" run from inside one fires no ColorScheme - and everything that defines
+  -- its groups on that event (git.lua's diff colours, snacks, transparency) is left with
+  -- the groups the colorscheme has just cleared.
   vim.api.nvim_create_autocmd('OptionSet', {
     pattern = 'background',
+    nested = true,
     callback = function()
       if vim.v.option_new ~= current then
         apply(forced and current or vim.v.option_new, forced)
@@ -274,6 +280,7 @@ function M.setup()
 
   -- The terminal's answers about its background (see system_mode).
   vim.api.nvim_create_autocmd('TermResponse', {
+    nested = true,
     callback = function(event)
       local mode = answered_mode(event.data.sequence or '')
 
